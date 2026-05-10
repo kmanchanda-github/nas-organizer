@@ -1,0 +1,113 @@
+nas:
+  # Organized destination directories on the NAS
+  photos_root: /volume1/Photos
+  docs_root: /volume1/Documents
+
+  # Staging: where Mac rsync and Synology Photos app deposit new files
+  staging_photos: /volume1/Staging/Photos
+  staging_docs: /volume1/Staging/Docs
+
+  # Synology Photos app personal folder (auto-upload from iPhone)
+  # Typically: /volume1/homes/YOUR_NAS_USERNAME/Photos
+  iphone_photos: /volume1/homes/YOUR_NAS_USERNAME/Photos
+
+  # Where the scripts themselves live on the NAS
+  scripts_dir: /volume1/scripts/nas-organizer
+
+  # Soft-delete destination (retained 30 days before permanent removal)
+  trash_dir: /volume1/Trash
+
+email:
+  smtp_host: smtp.gmail.com
+  smtp_port: 587
+  # Use a Gmail App Password — NOT your regular password.
+  # Generate at: https://myaccount.google.com/apppasswords
+  # Remove all spaces from the 16-character password before pasting.
+  sender: your-email@gmail.com
+  sender_password: "your-16-char-app-password"
+  recipient: your-email@gmail.com
+
+dedup:
+  # Perceptual hash distance: 0 = pixel-perfect, <=8 = near-duplicate (recommended)
+  hash_threshold: 8
+  # Which copy to keep when duplicates are found
+  # Options: highest_resolution | oldest_file | largest_file
+  keep_strategy: highest_resolution
+
+organize:
+  # Copy files to organized folder instead of moving (originals stay in place)
+  copy_instead_of_move: true
+
+  # Skip files smaller than this (catches icon GIFs, app assets, favicons)
+  min_file_size_kb: 100
+
+  # Skip images whose longest dimension is smaller than this (catches thumbnails, icons)
+  min_dimension_px: 400
+
+  # Skip files whose names match these patterns (case-insensitive)
+  skip_filename_patterns:
+    - "^screenshot"
+    - "_screenshot"
+    - "^thumb_"
+    - "^thumbnail_"
+    - "^icon_"
+    - "^favicon"
+    - "^sprite"
+
+# Source directories on each MacBook (used only in sync_mac_to_nas.sh)
+macs:
+  - name: MacBook-Personal
+    # Path to iCloud Photos originals (adjust if library is elsewhere)
+    photos_source: "~/Pictures/Photos Library.photoslibrary/originals"
+    docs_source: ~/Documents
+
+  - name: MacBook-Work
+    photos_source: ~/Pictures
+    docs_source: ~/Documents
+
+# File extensions treated as photos/videos
+photo_extensions:
+  - .jpg
+  - .jpeg
+  - .heic
+  - .heif
+  - .png
+  - .gif
+  - .tiff
+  - .tif
+  - .bmp
+  - .webp
+  - .mp4
+  - .mov
+  - .m4v
+  - .avi
+  - .mkv
+  - .dng
+  - .raw
+  - .cr2
+  - .nef
+  - .arw
+
+# Known iOS / macOS screenshot dimensions [width, height]
+screenshot_dimensions:
+  # iPhone 16 Pro Max / 15 Pro Max
+  - [1320, 2868]
+  - [1290, 2796]
+  # iPhone 15 / 14 Pro
+  - [1179, 2556]
+  - [1170, 2532]
+  # iPhone 14 / 13
+  - [1284, 2778]
+  - [1242, 2688]
+  # iPhone SE / older
+  - [750, 1334]
+  - [640, 1136]
+  # iPad Pro 12.9"
+  - [2048, 2732]
+  # Mac Retina common resolutions
+  - [2560, 1600]
+  - [2560, 1664]
+  - [3456, 2234]
+  - [2880, 1800]
+  - [1920, 1080]
+  - [1440, 900]

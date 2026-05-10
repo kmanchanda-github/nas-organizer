@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; color: #222; }
+  .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+  .header { background: #1a1a2e; color: white; padding: 28px 32px; }
+  .header h1 { margin: 0 0 6px; font-size: 22px; }
+  .header p  { margin: 0; opacity: 0.7; font-size: 13px; }
+  .summary { display: flex; gap: 0; border-bottom: 1px solid #eee; }
+  .stat { flex: 1; padding: 20px 24px; border-right: 1px solid #eee; }
+  .stat:last-child { border-right: none; }
+  .stat .num  { font-size: 32px; font-weight: 700; color: #e63946; }
+  .stat .label { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+  .stat .sub  { font-size: 12px; color: #999; margin-top: 4px; }
+  .section { padding: 24px 32px; border-bottom: 1px solid #eee; }
+  .section h2 { margin: 0 0 16px; font-size: 16px; color: #333; }
+  .grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .thumb-card { width: 160px; background: #fafafa; border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; font-size: 11px; }
+  .thumb-card img { width: 160px; height: 120px; object-fit: cover; display: block; }
+  .thumb-card .no-thumb { width: 160px; height: 120px; background: #eee; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 12px; }
+  .thumb-card .info { padding: 6px 8px; }
+  .thumb-card .filename { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thumb-card .meta { color: #888; margin-top: 2px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+  .badge-exact  { background: #fee; color: #c00; }
+  .badge-near   { background: #fff3cd; color: #856404; }
+  .badge-screen { background: #e8f4fd; color: #0c5460; }
+  .cmd { background: #1e1e2e; color: #cdd6f4; padding: 16px 20px; border-radius: 8px; font-family: monospace; font-size: 13px; margin: 20px 32px; }
+  .cmd .comment { color: #6c7086; }
+  .footer { padding: 20px 32px; font-size: 12px; color: #999; }
+  .empty { color: #aaa; font-style: italic; font-size: 13px; padding: 8px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>NAS Weekly Cleanup Report</h1>
+    <p>Run: {{ run_date }} &nbsp;·&nbsp; Review and confirm before any files are deleted</p>
+  </div>
+
+  <div class="summary">
+    <div class="stat">
+      <div class="num">{{ photos_moved }}</div>
+      <div class="label">Photos organized</div>
+    </div>
+    <div class="stat">
+      <div class="num">{{ docs_moved }}</div>
+      <div class="label">Docs organized</div>
+    </div>
+    <div class="stat">
+      <div class="num">{{ exact_dupes_count + near_dupes_count }}</div>
+      <div class="label">Duplicate photos</div>
+      <div class="sub">{{ exact_dupes_mb + near_dupes_mb }} MB recoverable</div>
+    </div>
+    <div class="stat">
+      <div class="num">{{ screenshots_count }}</div>
+      <div class="label">Screenshots</div>
+      <div class="sub">{{ screenshots_mb }} MB recoverable</div>
+    </div>
+    <div class="stat">
+      <div class="num">{{ total_mb }}</div>
+      <div class="label">Total MB pending</div>
+    </div>
+  </div>
+
+  <!-- Exact duplicates -->
+  <div class="section">
+    <h2>Exact Duplicates <span class="badge badge-exact">{{ exact_dupes_count }}</span></h2>
+    {% if exact_dupes %}
+    <div class="grid">
+      {% for item in exact_dupes %}
+      <div class="thumb-card">
+        {% if item.thumb %}
+        <img src="data:image/jpeg;base64,{{ item.thumb }}" alt="">
+        {% else %}
+        <div class="no-thumb">No preview</div>
+        {% endif %}
+        <div class="info">
+          <div class="filename" title="{{ item.path }}">{{ item.path | basename }}</div>
+          <div class="meta">Keep: {{ item.kept_file | basename }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No exact duplicates found.</p>
+    {% endif %}
+  </div>
+
+  <!-- Near duplicates -->
+  <div class="section">
+    <h2>Near-Duplicates <span class="badge badge-near">{{ near_dupes_count }}</span></h2>
+    {% if near_dupes %}
+    <div class="grid">
+      {% for item in near_dupes %}
+      <div class="thumb-card">
+        {% if item.thumb %}
+        <img src="data:image/jpeg;base64,{{ item.thumb }}" alt="">
+        {% else %}
+        <div class="no-thumb">No preview</div>
+        {% endif %}
+        <div class="info">
+          <div class="filename" title="{{ item.path }}">{{ item.path | basename }}</div>
+          <div class="meta">Keep: {{ item.kept_file | basename }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No near-duplicates found.</p>
+    {% endif %}
+  </div>
+
+  <!-- Screenshots -->
+  <div class="section">
+    <h2>Screenshots <span class="badge badge-screen">{{ screenshots_count }}</span></h2>
+    {% if screenshots %}
+    <div class="grid">
+      {% for item in screenshots %}
+      <div class="thumb-card">
+        {% if item.thumb %}
+        <img src="data:image/jpeg;base64,{{ item.thumb }}" alt="">
+        {% else %}
+        <div class="no-thumb">No preview</div>
+        {% endif %}
+        <div class="info">
+          <div class="filename" title="{{ item.path }}">{{ item.path | basename }}</div>
+          <div class="meta">{{ item.detail }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No screenshots found.</p>
+    {% endif %}
+  </div>
+
+  <!-- Confirm instructions -->
+  <div class="section">
+    <h2>How to approve deletions</h2>
+    <p>Files are moved to <code>/volume1/Trash/</code> (not permanently deleted). They are retained for 30 days.</p>
+  </div>
+
+  <div class="cmd">
+    <span class="comment"># SSH into NAS, then:</span><br><br>
+    <span class="comment"># Delete everything pending (duplicates + screenshots)</span><br>
+    python3 /volume1/scripts/nas-organizer/confirm_deletions.py --run<br><br>
+    <span class="comment"># Delete only duplicates, keep screenshots for manual review</span><br>
+    python3 /volume1/scripts/nas-organizer/confirm_deletions.py --run --skip-type screenshots<br><br>
+    <span class="comment"># Preview what would be deleted without touching anything</span><br>
+    python3 /volume1/scripts/nas-organizer/confirm_deletions.py --dry-run
+  </div>
+
+  <div class="footer">
+    Generated by NAS Organizer · {{ run_date }} · Files are safe until you run confirm_deletions.py
+  </div>
+
+</div>
+</body>
+</html>

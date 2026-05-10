@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS LaunchAgent — runs sync_mac_to_nas.sh daily at 2:00am.
+
+  SETUP (once per Mac):
+    1. Edit SCRIPT_PATH and MAC_NAME below (replace YOUR_USERNAME and MacBook-Personal).
+    2. cp com.nas.sync.plist ~/Library/LaunchAgents/
+    3. launchctl load ~/Library/LaunchAgents/com.nas.sync.plist
+
+  To trigger immediately (for testing):
+    launchctl start com.nas.sync
+
+  To unload / disable:
+    launchctl unload ~/Library/LaunchAgents/com.nas.sync.plist
+-->
+<plist version="1.0">
+<dict>
+
+  <key>Label</key>
+  <string>com.nas.sync</string>
+
+  <!-- Change YOUR_USERNAME to your macOS username -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/YOUR_USERNAME/bin/sync_mac_to_nas.sh</string>
+    <!-- Change to your Mac's name, e.g. MacBook-Personal or MacBook-Work -->
+    <string>MacBook-Personal</string>
+  </array>
+
+  <!-- Run daily at 2:00am -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>2</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <!-- If Mac was asleep at 2am, run as soon as it wakes -->
+  <key>RunAtLoad</key>
+  <false/>
+
+  <!-- Change YOUR_USERNAME to your macOS username -->
+  <key>StandardOutPath</key>
+  <string>/Users/YOUR_USERNAME/Library/Logs/nas-sync.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOUR_USERNAME/Library/Logs/nas-sync-error.log</string>
+
+  <!-- Retry up to 3 times on failure with 60s gap -->
+  <key>ThrottleInterval</key>
+  <integer>60</integer>
+
+</dict>
+</plist>

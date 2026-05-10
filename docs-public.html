@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAS Organizer — Documentation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-bottom: 1px solid #2a2a4a;
+    padding: 28px 40px 0;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+  .header p  { font-size: 13px; color: #6c7086; margin-top: 4px; }
+
+  .tabs { display: flex; gap: 4px; margin-top: 24px; }
+  .tab {
+    padding: 10px 22px; border-radius: 8px 8px 0 0; font-size: 13px;
+    font-weight: 600; cursor: pointer; border: none; background: transparent;
+    color: #6c7086; transition: all 0.15s; letter-spacing: 0.2px;
+  }
+  .tab:hover { color: #cdd6f4; background: rgba(255,255,255,0.05); }
+  .tab.active { background: #0f0f1a; color: #89b4fa; border-top: 2px solid #89b4fa; }
+
+  .content { display: none; padding: 36px 40px; max-width: 1100px; }
+  .content.active { display: block; }
+
+  h2 { font-size: 18px; font-weight: 700; color: #cdd6f4; margin-bottom: 16px; margin-top: 36px; }
+  h2:first-child { margin-top: 0; }
+  h3 { font-size: 14px; font-weight: 700; color: #89b4fa; margin-bottom: 10px; margin-top: 28px; text-transform: uppercase; letter-spacing: 0.6px; }
+  p  { font-size: 14px; line-height: 1.75; color: #bac2de; margin-bottom: 12px; }
+  li { font-size: 14px; line-height: 1.75; color: #bac2de; margin-bottom: 4px; }
+  ul, ol { padding-left: 20px; margin-bottom: 16px; }
+
+  .card { background: #1e1e2e; border: 1px solid #2a2a4a; border-radius: 10px; padding: 20px 24px; margin-bottom: 16px; }
+  .card-title { font-size: 14px; font-weight: 700; color: #cdd6f4; margin-bottom: 6px; }
+  .card-sub   { font-size: 13px; color: #6c7086; margin-bottom: 10px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 700px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  pre {
+    background: #181825; border: 1px solid #2a2a4a; border-radius: 8px;
+    padding: 16px 20px; font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 12.5px; line-height: 1.65; overflow-x: auto;
+    margin-bottom: 16px; color: #cdd6f4;
+  }
+  code {
+    background: #181825; border: 1px solid #2a2a4a; border-radius: 4px;
+    padding: 1px 6px; font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 12px; color: #f38ba8;
+  }
+  .c-green  { color: #a6e3a1; }
+  .c-blue   { color: #89b4fa; }
+  .c-yellow { color: #f9e2af; }
+  .c-red    { color: #f38ba8; }
+  .c-purple { color: #cba6f7; }
+  .c-gray   { color: #6c7086; }
+  .c-teal   { color: #94e2d5; }
+
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+  th { background: #1e1e2e; color: #89b4fa; text-align: left; padding: 10px 14px; font-weight: 600; border-bottom: 2px solid #2a2a4a; }
+  td { padding: 10px 14px; border-bottom: 1px solid #2a2a4a; color: #bac2de; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(137,180,250,0.04); }
+
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-blue   { background: #1e3a5f; color: #89b4fa; }
+  .badge-green  { background: #1e3a2f; color: #a6e3a1; }
+  .badge-yellow { background: #3a3020; color: #f9e2af; }
+
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before { content: ''; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: #2a2a4a; }
+  .timeline-item { position: relative; margin-bottom: 20px; }
+  .timeline-item::before { content: ''; position: absolute; left: -24px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #89b4fa; border: 2px solid #0f0f1a; }
+  .timeline-title { font-size: 14px; font-weight: 700; color: #cdd6f4; margin-bottom: 4px; }
+  .timeline-body  { font-size: 13px; color: #6c7086; line-height: 1.6; }
+
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin-bottom: 20px; }
+  .flow-step { background: #1e1e2e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 12px 16px; font-size: 12px; text-align: center; min-width: 130px; }
+  .flow-step .num   { font-size: 10px; color: #6c7086; margin-bottom: 4px; }
+  .flow-step .label { font-weight: 700; color: #cdd6f4; }
+  .flow-step .sub   { font-size: 11px; color: #6c7086; margin-top: 2px; }
+  .flow-arrow { color: #2a2a4a; font-size: 20px; padding: 0 6px; }
+
+  .callout { display: flex; gap: 14px; background: #1e1e2e; border-left: 3px solid #89b4fa; border-radius: 0 8px 8px 0; padding: 14px 18px; margin-bottom: 16px; align-items: flex-start; }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout p { margin: 0; font-size: 13px; }
+  .callout.warn { border-color: #f9e2af; }
+
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps li { counter-increment: step; display: flex; gap: 14px; margin-bottom: 16px; align-items: flex-start; }
+  .steps li::before { content: counter(step); background: #89b4fa; color: #0f0f1a; font-weight: 800; font-size: 12px; min-width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .steps li div { font-size: 14px; color: #bac2de; line-height: 1.6; }
+  .steps li strong { color: #cdd6f4; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>NAS Organizer</h1>
+  <p>Automated photo &amp; document management for Synology NAS &nbsp;·&nbsp; <a href="https://github.com/kmanchanda-github/nas-organizer" style="color:#89b4fa;text-decoration:none;">github.com/kmanchanda-github/nas-organizer</a></p>
+  <div class="tabs">
+    <button class="tab active" onclick="show('plan', this)">Plan</button>
+    <button class="tab" onclick="show('design', this)">Design</button>
+    <button class="tab" onclick="show('impl', this)">Implementation</button>
+    <button class="tab" onclick="show('usage', this)">How to Use</button>
+  </div>
+</div>
+
+<!-- ══════════════ TAB 1 — PLAN ══════════════ -->
+<div id="plan" class="content active">
+
+  <h2>Problem &amp; Goals</h2>
+  <p>A Synology NAS holds years of photos and documents from multiple MacBooks and an iPhone. The library is unorganised, contains thousands of duplicates, and has no automated ingestion pipeline. This project builds a fully automated system that organises, deduplicates, and maintains the library on a weekly cadence — with human approval before anything is permanently removed.</p>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Organise</div>
+      <div class="card-sub">Photos → Year/Month, Docs → Year/Type</div>
+      <p>Uses EXIF <code>DateTimeOriginal</code> as the primary date source, falling back to file birthtime then mtime.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Deduplicate</div>
+      <div class="card-sub">Exact + near-duplicate detection</div>
+      <p>MD5 for exact matches; perceptual hashing (pHash) within a configurable Hamming distance for near-duplicates like burst shots.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Automate</div>
+      <div class="card-sub">Daily sync + weekly cleanup</div>
+      <p>macOS LaunchAgents rsync each Mac daily. Synology Task Scheduler runs the full pipeline every Sunday at 1am.</p>
+    </div>
+  </div>
+
+  <h2>Weekly Workflow</h2>
+  <div class="flow">
+    <div class="flow-step"><div class="num">Daily 2am</div><div class="label">Mac rsync</div><div class="sub">→ Staging area</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="num">Continuous</div><div class="label">iPhone upload</div><div class="sub">Synology Photos app</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="num">Sunday 1am</div><div class="label">weekly_run.py</div><div class="sub">NAS Task Scheduler</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="num">Auto</div><div class="label">Email report</div><div class="sub">Thumbnails + counts</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="num">Manual</div><div class="label">confirm_deletions</div><div class="sub">SSH + approve</div></div>
+  </div>
+
+  <h2>Key Decisions</h2>
+  <table>
+    <tr><th>Decision</th><th>Choice</th><th>Reason</th></tr>
+    <tr><td>Copy vs Move during organise</td><td><span class="badge badge-green">Copy</span></td><td>Originals stay in place until the user verifies the organised library looks correct</td></tr>
+    <tr><td>Deletion safety</td><td><span class="badge badge-blue">Soft delete</span></td><td>Files go to <code>/volume1/Trash/YYYY-MM-DD/</code> and are retained 30 days before auto-purge</td></tr>
+    <tr><td>Approval flow</td><td><span class="badge badge-yellow">Email + SSH confirm</span></td><td>HTML report with thumbnails; no deletions without explicit <code>--run</code> command</td></tr>
+    <tr><td>Duplicate detection</td><td><span class="badge badge-blue">MD5 + pHash</span></td><td>MD5 catches exact copies; perceptual hash (threshold ≤8) catches burst shots and re-saves</td></tr>
+    <tr><td>Screenshot detection</td><td><span class="badge badge-yellow">3-signal</span></td><td>Filename pattern OR known screen dimensions OR no camera EXIF</td></tr>
+    <tr><td>Language</td><td><span class="badge badge-green">Python 3.8+</span></td><td>Runs natively on Synology DSM Python package; compatible with DSM 7.x</td></tr>
+  </table>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <p>Nothing is ever deleted without you running <code>confirm_deletions.py --run</code> after reviewing the weekly email. Files are soft-deleted to a Trash folder with 30-day retention.</p>
+  </div>
+
+</div>
+
+<!-- ══════════════ TAB 2 — DESIGN ══════════════ -->
+<div id="design" class="content">
+
+  <h2>System Architecture</h2>
+  <pre><span class="c-gray">┌─────────────────────────────────────────────────────────────────┐
+│                        SYNOLOGY NAS                             │
+│                                                                 │
+│  /volume1/                                                      │
+│  ├── Staging/                                                   │
+│  │   ├── Photos/MacBook-Personal/  ← rsync from Mac            │
+│  │   ├── Photos/MacBook-Work/      ← rsync from Mac            │
+│  │   └── Docs/MacBook-Personal/    ← rsync from Mac            │
+│  │                                                             │
+│  ├── homes/nas-user/Photos/        ← Synology Photos (iPhone)  │
+│  │                                                             │
+│  ├── Photos/YYYY/MM-Month/         ← ORGANISED destination     │
+│  ├── Documents/YYYY/Type/          ← ORGANISED destination     │
+│  ├── Trash/YYYY-MM-DD/             ← soft-delete (30 day TTL)  │
+│  └── scripts/nas-organizer/        ← scripts live here         │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+  MacBook(s)                            iPhone
+  ─────────                             ───────
+  LaunchAgent (daily 2am)               Synology Photos app
+       │                                (auto-upload on Wi-Fi)
+       └──── rsync ────────────────────────────┘
+                          │
+                   Staging on NAS
+                          │
+                   weekly_run.py  (Sunday 1am)
+                          │
+          ┌───────────────┼───────────────┐
+          │               │               │
+   organize_photos   deduplicate   detect_screenshots
+          │               │               │
+          └───────────────┴───────────────┘
+                          │
+                  pending_deletions.json
+                          │
+                   HTML email report
+                          │
+              (review thumbnail previews)
+                          │
+               confirm_deletions.py --run
+                          │
+                  /volume1/Trash/</span></pre>
+
+  <h2>Component Responsibilities</h2>
+  <table>
+    <tr><th>Script</th><th>Input</th><th>Output</th><th>Safe to rerun?</th></tr>
+    <tr><td><code>organize_photos.py</code></td><td>Staging dirs, iPhone folder</td><td>Files copied to <code>Photos/YYYY/MM/</code></td><td><span class="badge badge-green">Yes — skips existing MD5</span></td></tr>
+    <tr><td><code>organize_docs.py</code></td><td>Staging docs dir</td><td>Files copied to <code>Docs/YYYY/Type/</code></td><td><span class="badge badge-green">Yes — skips existing MD5</span></td></tr>
+    <tr><td><code>deduplicate.py</code></td><td><code>Photos/</code> tree</td><td>Appends to <code>pending_deletions.json</code></td><td><span class="badge badge-green">Yes — merges, no dupes in pending</span></td></tr>
+    <tr><td><code>detect_screenshots.py</code></td><td><code>Photos/</code> tree</td><td>Appends to <code>pending_deletions.json</code></td><td><span class="badge badge-green">Yes — merges, no dupes in pending</span></td></tr>
+    <tr><td><code>weekly_run.py</code></td><td>Config + above scripts</td><td>HTML email report</td><td><span class="badge badge-yellow">Clears pending at start of each run</span></td></tr>
+    <tr><td><code>confirm_deletions.py</code></td><td><code>pending_deletions.json</code></td><td>Moves to Trash, updates pending</td><td><span class="badge badge-green">Yes — skips already-gone files</span></td></tr>
+  </table>
+
+  <h2>Date Resolution Priority</h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-title">1. EXIF <code>DateTimeOriginal</code></div>
+      <div class="timeline-body">Read via <code>exifread</code> (full scan, no stop_tag which can bail early on some iPhone JPEGs). PIL fallback for tag IDs 36867 / 36868 / 306. Covers virtually all camera and iPhone photos.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-title">2. File birthtime (<code>st_birthtime</code>)</div>
+      <div class="timeline-body">Available on macOS. Not available on Linux/Synology — <code>getattr(stat, "st_birthtime", None)</code> returns <code>None</code> on the NAS filesystem.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-title">3. File mtime (<code>st_mtime</code>)</div>
+      <div class="timeline-body">Last resort. Reliable when files are rsynced from Mac (rsync preserves mtime by default). Can be wrong if files were copied via Finder without preserving timestamps.</div>
+    </div>
+  </div>
+
+  <h2>Duplicate Detection Logic</h2>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Phase 1 — Exact Duplicates</div>
+      <pre style="margin:0;padding:12px;font-size:11.5px"><span class="c-purple">MD5</span>(file_A) == <span class="c-purple">MD5</span>(file_B)
+<span class="c-gray">→ byte-for-byte identical
+→ keep: highest resolution (configurable)
+→ flag rest for soft-deletion</span></pre>
+    </div>
+    <div class="card">
+      <div class="card-title">Phase 2 — Near-Duplicates</div>
+      <pre style="margin:0;padding:12px;font-size:11.5px"><span class="c-purple">pHash</span>(img_A) - <span class="c-purple">pHash</span>(img_B) &lt;= <span class="c-yellow">8</span>
+<span class="c-gray">→ perceptual hash Hamming distance
+→ catches burst shots, re-saves
+→ threshold tunable in config.yaml</span></pre>
+    </div>
+  </div>
+
+  <h2>Screenshot Detection — 3 Signals</h2>
+  <table>
+    <tr><th>Signal</th><th>Example</th><th>Catches</th></tr>
+    <tr><td>Filename pattern</td><td><code>Screenshot 2024-01-01.png</code></td><td>iOS/macOS screenshots by name</td></tr>
+    <tr><td>Known screen dimensions</td><td><code>1170×2532</code> (iPhone 13)</td><td>Device-specific resolutions listed in config</td></tr>
+    <tr><td>No camera EXIF + screen-like ratio</td><td>No Make/Model tag, aspect ratio 1.5–2.4</td><td>Exported/edited images that look like screens</td></tr>
+  </table>
+
+  <h2>Junk Filter (organize step)</h2>
+  <table>
+    <tr><th>Filter</th><th>Default</th><th>Catches</th></tr>
+    <tr><td>File size</td><td>&lt; 100 KB</td><td>Favicons, GIF icons, app assets</td></tr>
+    <tr><td>Image dimensions</td><td>Longest side &lt; 400 px</td><td>Thumbnails, emoji sheets, UI sprites</td></tr>
+    <tr><td>Filename patterns</td><td><code>screenshot</code>, <code>thumb_</code>, <code>icon_</code>, <code>favicon</code>, <code>sprite</code></td><td>App UI assets by name</td></tr>
+  </table>
+  <p>All thresholds live in <code>config.yaml</code> under <code>organize:</code> — no code changes needed to tune them.</p>
+
+  <h2>MD5 Cache (performance)</h2>
+  <p>On startup, <code>organize_photos.py</code> pre-scans the entire destination <code>Photos/</code> tree and builds <code>{folder_path → set_of_md5_hashes}</code>. Duplicate checks become O(1) set lookups instead of re-hashing every destination file per source file. New copies are added to the cache immediately so subsequent files in the same run benefit.</p>
+
+</div>
+
+<!-- ══════════════ TAB 3 — IMPLEMENTATION ══════════════ -->
+<div id="impl" class="content">
+
+  <h2>File Structure</h2>
+  <pre><span class="c-blue">nas-organizer/</span>
+  <span class="c-yellow">config.yaml.example</span>       <span class="c-gray"># copy to config.yaml and fill in your values</span>
+  <span class="c-yellow">config.yaml</span>               <span class="c-gray"># your real config — gitignored, never committed</span>
+  <span class="c-green">organize_photos.py</span>        <span class="c-gray"># EXIF organiser → Photos/YYYY/MM-Month/</span>
+  <span class="c-green">organize_docs.py</span>          <span class="c-gray"># doc organiser  → Docs/YYYY/Type/</span>
+  <span class="c-green">deduplicate.py</span>            <span class="c-gray"># MD5 + pHash deduplication</span>
+  <span class="c-green">detect_screenshots.py</span>     <span class="c-gray"># screenshot detector</span>
+  <span class="c-green">weekly_run.py</span>             <span class="c-gray"># weekly orchestrator + email sender</span>
+  <span class="c-green">confirm_deletions.py</span>      <span class="c-gray"># approval script (run after reviewing email)</span>
+  <span class="c-purple">report_template.html</span>      <span class="c-gray"># Jinja2 email template with thumbnails</span>
+  <span class="c-yellow">requirements.txt</span>
+  <span class="c-blue">sync/</span>
+    <span class="c-green">sync_mac_to_nas.sh</span>      <span class="c-gray"># rsync script (copy to each MacBook)</span>
+    <span class="c-purple">com.nas.sync.plist</span>      <span class="c-gray"># macOS LaunchAgent (daily 2am)</span>
+  <span class="c-blue">.venv/</span>                    <span class="c-gray"># Python venv on NAS (gitignored)</span></pre>
+
+  <h2>config.yaml.example — key sections</h2>
+  <pre><span class="c-blue">nas:</span>
+  <span class="c-green">photos_root</span>: /volume1/Photos
+  <span class="c-green">iphone_photos</span>: /volume1/homes/<span class="c-red">YOUR_NAS_USERNAME</span>/Photos
+  <span class="c-green">scripts_dir</span>: /volume1/scripts/nas-organizer
+  <span class="c-green">trash_dir</span>: /volume1/Trash
+
+<span class="c-blue">organize:</span>
+  <span class="c-green">copy_instead_of_move</span>: <span class="c-yellow">true</span>
+  <span class="c-green">min_file_size_kb</span>: <span class="c-yellow">100</span>
+  <span class="c-green">min_dimension_px</span>: <span class="c-yellow">400</span>
+
+<span class="c-blue">dedup:</span>
+  <span class="c-green">hash_threshold</span>: <span class="c-yellow">8</span>
+  <span class="c-green">keep_strategy</span>: highest_resolution
+
+<span class="c-blue">email:</span>
+  <span class="c-green">smtp_host</span>: smtp.gmail.com
+  <span class="c-green">sender</span>: <span class="c-red">your-email@gmail.com</span>
+  <span class="c-green">sender_password</span>: <span class="c-red">"16-char-app-password-no-spaces"</span>
+  <span class="c-green">recipient</span>: <span class="c-red">your-email@gmail.com</span></pre>
+
+  <h2>Python Dependencies</h2>
+  <table>
+    <tr><th>Package</th><th>Used by</th><th>Purpose</th></tr>
+    <tr><td><code>exifread</code></td><td>organize_photos, detect_screenshots</td><td>Fast EXIF tag extraction without full image decode</td></tr>
+    <tr><td><code>Pillow</code></td><td>organize_photos, deduplicate, weekly_run</td><td>Image open, EXIF fallback, thumbnail generation</td></tr>
+    <tr><td><code>imagehash</code></td><td>deduplicate</td><td>Perceptual hash (pHash) computation</td></tr>
+    <tr><td><code>PyYAML</code></td><td>all scripts</td><td>Config file parsing</td></tr>
+    <tr><td><code>Jinja2</code></td><td>weekly_run</td><td>HTML email report templating</td></tr>
+    <tr><td><code>pypdf</code></td><td>organize_docs</td><td>PDF creation date extraction</td></tr>
+    <tr><td><code>python-docx</code></td><td>organize_docs</td><td>Word document metadata extraction</td></tr>
+  </table>
+
+  <h2>Script CLI Reference</h2>
+
+  <h3>organize_photos.py</h3>
+  <pre><span class="c-green">python3 organize_photos.py</span> [--dry-run] [--config config.yaml] [SOURCE_DIR ...]
+
+python3 organize_photos.py --dry-run /volume1/Pictures
+python3 organize_photos.py /volume1/Pictures /volume1/OldBackup</pre>
+
+  <h3>deduplicate.py</h3>
+  <pre><span class="c-green">python3 deduplicate.py</span> [--dry-run] [--config config.yaml] [TARGET_DIR]
+
+<span class="c-gray"># writes pending_deletions.json — does NOT delete anything</span>
+python3 deduplicate.py --dry-run</pre>
+
+  <h3>detect_screenshots.py</h3>
+  <pre><span class="c-green">python3 detect_screenshots.py</span> [--dry-run] [--config config.yaml] [TARGET_DIR]</pre>
+
+  <h3>weekly_run.py</h3>
+  <pre><span class="c-gray"># full weekly run</span>
+python3 weekly_run.py
+
+<span class="c-gray"># test email only — no file changes</span>
+python3 weekly_run.py --test-email</pre>
+
+  <h3>confirm_deletions.py</h3>
+  <pre><span class="c-gray"># preview</span>
+python3 confirm_deletions.py --dry-run
+
+<span class="c-gray"># execute — moves to /volume1/Trash/ (not permanent)</span>
+python3 confirm_deletions.py --run
+
+<span class="c-gray"># keep screenshots for manual review, only remove dupes</span>
+python3 confirm_deletions.py --run --skip-type screenshots
+
+<span class="c-gray"># purge trash older than 30 days</span>
+python3 confirm_deletions.py --purge-trash</pre>
+
+  <h2>pending_deletions.json format</h2>
+  <pre>[
+  {
+    <span class="c-green">"path"</span>: <span class="c-yellow">"/volume1/Photos/2024/06-June/IMG_1234.JPG"</span>,
+    <span class="c-green">"reason"</span>: <span class="c-yellow">"exact_duplicate"</span>,  <span class="c-gray">// exact_duplicate | near_duplicate | screenshot</span>
+    <span class="c-green">"kept_file"</span>: <span class="c-yellow">"/volume1/Photos/2024/06-June/IMG_5678.JPG"</span>,
+    <span class="c-green">"md5"</span>: <span class="c-yellow">"d41d8cd98f00b204e9800998ecf8427e"</span>
+  }
+]</pre>
+
+</div>
+
+<!-- ══════════════ TAB 4 — HOW TO USE ══════════════ -->
+<div id="usage" class="content">
+
+  <h2>NAS Setup (one-time)</h2>
+  <ol class="steps">
+    <li><div><strong>Enable SSH &amp; SFTP</strong><br>
+      Control Panel → Terminal &amp; SNMP → Enable SSH<br>
+      Control Panel → File Services → FTP → Enable SFTP service</div></li>
+    <li><div><strong>Install Python 3</strong><br>
+      DSM → Package Center → search "Python 3" → Install</div></li>
+    <li><div><strong>Create required directories</strong>
+<pre>ssh nas-user@nas.local
+sudo mkdir -p /volume1/Photos /volume1/Documents
+sudo mkdir -p /volume1/Staging/Photos /volume1/Staging/Docs
+sudo mkdir -p /volume1/Trash
+sudo chown -R nas-user:users /volume1/Photos /volume1/Documents \
+    /volume1/Staging /volume1/Trash</pre></div></li>
+    <li><div><strong>Upload scripts</strong>
+<pre>scp -O -r nas-organizer/ nas-user@nas.local:/volume1/scripts/</pre></div></li>
+    <li><div><strong>Create virtual environment &amp; install dependencies</strong>
+<pre>ssh nas-user@nas.local
+cd /volume1/scripts/nas-organizer
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</pre></div></li>
+    <li><div><strong>Configure</strong>
+<pre>cp config.yaml.example config.yaml
+nano config.yaml</pre>
+Set your NAS username in <code>iphone_photos</code>, your Gmail address, and your Gmail App Password (16 chars, no spaces).</div></li>
+    <li><div><strong>Test email</strong>
+<pre>.venv/bin/python3 weekly_run.py --test-email</pre></div></li>
+    <li><div><strong>Schedule in DSM Task Scheduler</strong><br>
+Control Panel → Task Scheduler → Create → Scheduled Task → User-defined script
+<table style="margin:8px 0 0">
+  <tr><td><strong>Schedule</strong></td><td>Weekly, Sunday, 01:00</td></tr>
+  <tr><td><strong>Command</strong></td><td><code>/volume1/scripts/nas-organizer/.venv/bin/python3 /volume1/scripts/nas-organizer/weekly_run.py</code></td></tr>
+</table></div></li>
+  </ol>
+
+  <h2>Mac Setup (repeat for each MacBook)</h2>
+  <ol class="steps">
+    <li><div><strong>Copy and configure the sync script</strong>
+<pre>mkdir -p ~/bin
+cp sync/sync_mac_to_nas.sh ~/bin/
+chmod +x ~/bin/sync_mac_to_nas.sh
+nano ~/bin/sync_mac_to_nas.sh   # set NAS_HOST and NAS_USER</pre></div></li>
+    <li><div><strong>Set up passwordless SSH to NAS</strong>
+<pre>ssh-keygen -t ed25519 -C "nas-sync"
+ssh-copy-id -i ~/.ssh/id_ed25519.pub nas-user@nas.local</pre></div></li>
+    <li><div><strong>Install the LaunchAgent</strong><br>
+Edit <code>sync/com.nas.sync.plist</code> — replace <code>YOUR_USERNAME</code> with your macOS username and set your Mac's name, then:
+<pre>cp sync/com.nas.sync.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/com.nas.sync.plist</pre></div></li>
+    <li><div><strong>Test the sync</strong>
+<pre>~/bin/sync_mac_to_nas.sh MacBook-Personal
+# Logs: ~/Library/Logs/nas-sync.log</pre></div></li>
+  </ol>
+
+  <h2>iPhone Setup</h2>
+  <ol class="steps">
+    <li><div>Install <strong>Synology Photos</strong> from the App Store</div></li>
+    <li><div>Open app → Settings → <strong>Auto Upload → Enable</strong></div></li>
+    <li><div>Enable <strong>Upload on Wi-Fi only</strong></div></li>
+  </ol>
+
+  <h2>First-time Bulk Import</h2>
+  <div class="callout">
+    <span class="callout-icon">ℹ️</span>
+    <p>Run these on the NAS once to organise an existing photo library before the weekly schedule takes over. Always dry-run first.</p>
+  </div>
+  <pre><span class="c-gray"># SSH into NAS</span>
+ssh nas-user@nas.local
+cd /volume1/scripts/nas-organizer
+
+<span class="c-gray"># 1. Dry-run — verify dates and paths look correct</span>
+.venv/bin/python3 organize_photos.py --dry-run /volume1/your-existing-photos
+
+<span class="c-gray"># 2. Run for real — copies, originals stay in place</span>
+.venv/bin/python3 organize_photos.py /volume1/your-existing-photos
+
+<span class="c-gray"># 3. Find duplicates</span>
+.venv/bin/python3 deduplicate.py
+
+<span class="c-gray"># 4. Detect screenshots</span>
+.venv/bin/python3 detect_screenshots.py
+
+<span class="c-gray"># 5. Send review email</span>
+.venv/bin/python3 weekly_run.py --test-email
+
+<span class="c-gray"># 6. Preview deletions</span>
+.venv/bin/python3 confirm_deletions.py --dry-run
+
+<span class="c-gray"># 7. Approve — moves to Trash (not permanent)</span>
+.venv/bin/python3 confirm_deletions.py --run</pre>
+
+  <h2>Weekly Routine (after setup)</h2>
+  <table>
+    <tr><th>When</th><th>Who</th><th>What happens</th></tr>
+    <tr><td>Daily 2am</td><td>LaunchAgent on each Mac</td><td>rsync Photos + Documents → NAS Staging</td></tr>
+    <tr><td>Continuous</td><td>Synology Photos app (iPhone)</td><td>New photos auto-upload to NAS on Wi-Fi</td></tr>
+    <tr><td>Sunday 1am</td><td>NAS Task Scheduler</td><td><code>weekly_run.py</code>: organise → dedup → screenshots → email</td></tr>
+    <tr><td>After email</td><td>You (manual)</td><td>Review thumbnails, SSH in, run <code>confirm_deletions.py --run</code></td></tr>
+    <tr><td>+30 days</td><td>Auto (next confirm run)</td><td>Old Trash folders purged permanently</td></tr>
+  </table>
+
+  <h2>Troubleshooting</h2>
+  <table>
+    <tr><th>Error</th><th>Fix</th></tr>
+    <tr><td><code>PermissionError: /volume1/Photos</code></td><td><code>sudo mkdir -p /volume1/Photos &amp;&amp; sudo chown -R nas-user:users /volume1/Photos</code></td></tr>
+    <tr><td><code>subsystem request failed</code> (scp)</td><td>Use <code>scp -O</code> or enable SFTP in DSM → File Services → FTP</td></tr>
+    <tr><td><code>pip3 not found</code></td><td>Use <code>python3 -m pip install ...</code> or create a venv first</td></tr>
+    <tr><td><code>UnicodeEncodeError</code> on email login</td><td>Remove all spaces from the Gmail App Password in config.yaml</td></tr>
+    <tr><td><code>set[str]</code> SyntaxError</td><td>Synology Python is 3.8 — ensure <code>from __future__ import annotations</code> is at the top of each script</td></tr>
+    <tr><td>Script slow on large library</td><td>Wait for "Building destination hash cache" log — it scans once then runs fast</td></tr>
+    <tr><td>Photos showing <code>mtime</code> not <code>exif</code></td><td>EXIF was stripped during export — mtime is preserved from the original and is the correct date</td></tr>
+  </table>
+
+</div>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
